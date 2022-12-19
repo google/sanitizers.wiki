@@ -21,7 +21,7 @@ Detection of stack-use-after-return is similar to detection of heap-use-after-fr
 but the **quarantine** should be implemented in a different way.
 
 Once a function has returned, its stack memory is reused by the next call instruction.
-So in order to implemented quarantine for the stack memory we need to promote stack to heap.
+So in order to implement quarantine for the stack memory we need to promote stack to heap.
 The current implementation does it like this:
 
 Before:
