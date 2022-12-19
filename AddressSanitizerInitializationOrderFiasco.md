@@ -78,8 +78,8 @@ In this way you may also find potential initialization-order problems.
   * strict init-order checking may report false positives when the access to already-initialized globals from another translation units is expected, or when the specific order of construction is enforced by, e.g. using shared libraries.
   * loose init-order checking may report false positives on dynamically initialized globals, which can still be safely accessed before initialization (e.g. if their constructor does nothing).
 
-## Blacklist
-You may suppress false positives of init-order checker on certain global variables by using the `-fsanitize-blacklist=path/to/blacklist.txt` option. Relevant blacklist entries are:
+## Ignorelist
+You may suppress false positives of init-order checker on certain global variables by using the `-fsanitize-ignorelist=path/to/ignorelist.txt` option. Relevant ignorelist entries are:
 ```
 # Disable init-order checking for a single variable:
 global:bad_variable=init
