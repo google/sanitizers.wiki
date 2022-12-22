@@ -16,7 +16,7 @@ Then you need to decide which script to run. To find the script name correspondi
 mkdir scratch_dir
 cd scratch_dir
 git clone https://github.com/llvm/llvm-zorg.git
-BUILDBOT_CLOBBER= BUILDBOT_REVISION=ba3f863dfb9c5f9bf5e6fdca2198b609df3b7761 llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_fast.sh
+BUILDBOT_REVISION=ba3f863dfb9c5f9bf5e6fdca2198b609df3b7761 llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_fast.sh
 ```
 The script will checkout, build and test code very closely to how it does on bots.
 
@@ -24,7 +24,7 @@ The script will checkout, build and test code very closely to how it does on bot
 Scripts support environment variable BUILDBOT_MONO_REPO_PATH
 e.g. 
 ```
-BUILDBOT_MONO_REPO_PATH=~/src/llvm.git/llvm-project BUILDBOT_CLOBBER= BUILDBOT_REVISION= \
+BUILDBOT_MONO_REPO_PATH=~/src/llvm.git/llvm-project \
 llvm-zorg/zorg/buildbot/builders/sanitizers/buildbot_fast.sh
 ```
 BUILDBOT_MONO_REPO_PATH makes the script to use your LLVM checkout instead of cloning it from github.
