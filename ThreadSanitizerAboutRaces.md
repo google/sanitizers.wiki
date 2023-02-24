@@ -1,5 +1,3 @@
-
-
 # Introduction
 
 Most programmers know that races are harmful. <br>
@@ -194,17 +192,45 @@ _Z18volatile_example_2v:<br>
 Here you can see that the compiler reordered a non-volatile store and a volatile store.<br>
 <br>
 Are you convinced now? If no, please let us know why!<br>
-<br>
-<br>
-<h1>How to fix</h1>
-So, how do I make my code correct?<br>
-<br>
-If you are not a black belt in synchronization primitives, please use something crafted by those who are (e.g. <code>pthread_mutex_lock</code>, <code>pthread_once</code>, etc).<br>
-<br>
-If you are indeed a black belt (are you?), you probably know about CAS and other atomics, memory barriers, compiler barriers and other magic.<br>
-<br>
-<br>
-<br>
+
+<h1>How to debug and fix</h1>
+
+If you got a data race report:
+
+* analyze the code locations and the stack traces of the racing accesses
+* understand the object/field that is subject to the race (using the top frame)
+* understand the context in which the object is accessed (using the whole stack trace)
+
+_Note_: Location description (heap allocation stack, global variable name, or thread stack)
+may help to understand the object that is subject to the race.
+
+_Note_: If the race happens on a standard container (e.g. `std::string`), then you may
+see a number of stack frames inside of the standard library. In such cases find the first
+frame that calls into the standard library.
+
+Once you understood that, there are 3 main scenarios:
+
+1. The object is supposed to be accessed concurrently, but lacks proper internal synchronization.
+In this case, add internal synchronization to the object. For example, add `std::mutex`
+field to the class and lock it inside of the methods.
+
+2. The object is not supposed to be accessed concurrently (for example, this is true
+for all standard containers like `std::mutex`, `std::vector`, `std::map`, etc)
+and the calling code (upper up the stack) incorrectly accesses the object concurrently.
+In this case, change the calling code to not access the object concurrently.
+This may involve adding `std::mutex` in the calling code, waiting for completion
+of something before accessing the objects, queuing some callbacks sequentially, etc.
+Generally, this is highly-dependent on the concrete system and cannot be answered without
+understanding how the system is supposed to work and how it's actually working.
+
+3. If you believe the report is a false positive and the accesses do not happen concurrently,
+find the exact synchronization that is supposed to make them non-concurrent and ensure
+that it's indeed in place and is correct, e.g. placed on the right side (before/after)
+of the exact racing accesses.
+
+_Note_: try to avoid using raw atomic primitives and memory fences when fixing data races.
+These primitives are [notoriously hard to use correctly](https://abseil.io/docs/cpp/atomic_danger).
+
 <h1>More reading</h1>
 <ol><li><a href='http://people.redhat.com/drepper/cpumemory.pdf'>What Every Programmer Should Know About Memory</a>
 </li><li><a href='https://msdnshared.blob.core.windows.net/media/MSDNBlogsFS/prod.evol.blogs.msdn.com/CommunityServer.Components.PostAttachments/00/10/67/06/52/MultiThreading.pdf'>What Every Dev Must Know About Multithreaded Apps</a>
