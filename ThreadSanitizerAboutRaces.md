@@ -215,7 +215,7 @@ In this case, add internal synchronization to the object. For example, add `std:
 field to the class and lock it inside of the methods.
 
 2. The object is not supposed to be accessed concurrently (for example, this is true
-for all standard containers like `std::mutex`, `std::vector`, `std::map`, etc)
+for all standard containers like `std::list`, `std::vector`, `std::map`, etc)
 and the calling code (upper up the stack) incorrectly accesses the object concurrently.
 In this case, change the calling code to not access the object concurrently.
 This may involve adding `std::mutex` in the calling code, waiting for completion
