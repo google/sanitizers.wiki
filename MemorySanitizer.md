@@ -7,16 +7,11 @@ detects cases where such values affect program execution.
 
 MSan is bit-exact: it can track uninitialized bits in a bitfield. It will tolerate
 copying of uninitialized memory, and also simple logic and arithmetic operations with it. In general,
-MSan silently tracks the spread of uninitialized data in memory, and reports a warning
-when a code branch is taken (or not taken) depending on an uninitialized value.
-
-MSan is bit-exact: it can track uninitialized bits in a bitfield. It will tolerate
-copying of uninitialized memory, and also simple logic and arithmetic operations with it. In general,
 MSan silently tracks the spread of uninitialized data in memory, and reports a warning when:
-* A code use uninitialized value for in conditional branch.
+* A code uses uninitialized value in a conditional branch.
 * Uninitialized pointer was used for memory accesses.
-* Uninitialized value passed or returned from function call, in cases when it considered undefined behavior.
-* Uninitialized data passed into some libc calls.
+* Uninitialized value passed or returned from a function call, when it considered an undefined behavior. The check can be disabled with ``-fno-sanitize-memory-param-retval``.
+* Uninitialized data was passed into some libc calls.
 
 MSan implements a subset of functionality found in Valgrind (Memcheck tool). It is significantly faster
 than Memcheck (TODO:benchmark).
