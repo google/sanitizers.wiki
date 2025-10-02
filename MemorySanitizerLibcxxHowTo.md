@@ -1,3 +1,5 @@
+**NOTE: this manual is severely outdated. Pull requests are welcome.**
+
 ## Introduction
 
 If you want [MemorySanitizer](MemorySanitizer) to work properly and not produce any false positives, you must ensure that all the code in your program and in libraries it uses is instrumented (i.e. built with `-fsanitize=memory`). In particular, you would need to link against MSan-instrumented C++ standard library. We recommend to use [libc++](http://libcxx.llvm.org/)
