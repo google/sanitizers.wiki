@@ -1,19 +1,21 @@
-This page describes how to use ThreadSanitizer on Android devices.
-The instructions are raw. Ideally all that is integrated into llvm/android build systems. But that's what we have now.
+**Note (Dec 12, 2025): The instructions below are vastly outdated. Please do not expect them to work. Refer to https://github.com/android/ndk/issues/1041 for the status of ThreadSanitizer on Android.**
 
-download aosp_master by following instructions in
-https://source.android.com/source/downloading.html
+~This page describes how to use ThreadSanitizer on Android devices.
+The instructions are raw. Ideally all that is integrated into llvm/android build systems. But that's what we have now.~
 
-download compiler-­rt from github https://github.com/llvm­mirror/compiler­rt
+~download aosp_master by following instructions in
+https://source.android.com/source/downloading.html~
 
-1. replace aosp_master/external/compiler_rt with compiler­rt in upstream.
+~download compiler-­rt from github https://github.com/llvm­mirror/compiler­rt~
+
+~1. replace aosp_master/external/compiler_rt with compiler­rt in upstream.~
 ```
 $mv aosp_master/external/compiler_rt aosp_master_compiler_rt
 $cd aosp_master/external
 $ln ­s ../../compiler_rt compiler_rt
 ```
 
-2. copy build files from aosp_master compiler_rt to upstream compiler_rt.
+~2. copy build files from aosp_master compiler_rt to upstream compiler_rt.~
 ```
 $cd aosp_master_compiler_rt
 $find . ­name Android.bp
@@ -27,9 +29,9 @@ $find . ­name Android.bp
 ./lib/asan/Android.bp
 ./lib/lsan/Android.bp
 ```
-copy all Android.bp from aosp_master_compiler_rt to corresponding directories in upstream
+~copy all Android.bp from aosp_master_compiler_rt to corresponding directories in upstream
 compiler_rt. except lib/asan/Android.bp (because it has a wrap file which doesn’t appear in
-upstream)
+upstream)~
 ```
 $ cp Android.bp ../aosp_master/external/compiler­rt/
 $ cp lib/tsan/Android.bp ../aosp_master/external/compiler­rt/lib/tsan/
@@ -40,8 +42,8 @@ $ cp lib/ubsan/Android.bp ../aosp_master/external/compiler­rt/lib/ubsan/
 $ cp lib/lsan/Android.bp ../aosp_master/external/compiler­rt/lib/lsan/
 ```
 
-3. change build files
-add following lines in lib/tsan/Android.bp, and remove tests build:
+~3. change build files
+add following lines in lib/tsan/Android.bp, and remove tests build:~
 ```
 tsan_rtl_cppflags2 = [
     "­std=c++11",
@@ -105,7 +107,7 @@ cc_library_shared {
     },
 }
 ```
-remove tests build:
+~remove tests build:~
 ```
 //cc_test_host {
 //    name: "libtsan_unit_test",
@@ -181,7 +183,7 @@ remove tests build:
 //}
 ```
 
-add following lines in `lib/interception/Android.bp`:
+~add following lines in `lib/interception/Android.bp`:~
 ```
 cc_library_static {
     name: "libinterception_device",
@@ -210,7 +212,7 @@ cc_library_static {
 }
 ```
 
-add following lines in `lib/sanitizer_common/Android.bp`:
+~add following lines in `lib/sanitizer_common/Android.bp`:~
 ```
 cc_library_static {
     name: "libsan_device",
@@ -278,22 +280,22 @@ cc_library_static {
 }
 ```
 
-4. bulid libtsan_shared.so
+~4. bulid libtsan_shared.so~
 ```
 $cd aosp_master
 $. build/envsetup.sh
 $lunch aosp_arm64­userdebug
 $mmma external/compiler­rt/lib/tsan ­j30
 ```
-after building successfully, libtsan_shared.so for aarch64 is in
-aosp_master/out/target/product/generic_arm64/system/lib64/libtsan_shared.so
+~after building successfully, libtsan_shared.so for aarch64 is in
+aosp_master/out/target/product/generic_arm64/system/lib64/libtsan_shared.so~
 
-5. Link app with libtsan_shared.so
+~5. Link app with libtsan_shared.so
 Then you can use tsan by link libtsan_shared.so.
 Note that libtsan_shared.so only works with libc.so on N devices or built in aosp_master. So you
-may need to find a way to link libc.so built in aosp_master instead of the one running on device.
+may need to find a way to link libc.so built in aosp_master instead of the one running on device.~
 
-6. you may also need to build `llvm­-symbolizer` and download `llvm-­symbolizer` on device.
+~6. you may also need to build `llvm­-symbolizer` and download `llvm-­symbolizer` on device.~
 ```
 $mmma external/llvm/tools/llvm­-symbolizer/ ­j20
 ```
