@@ -58,6 +58,15 @@ You can fine-tune LeakSanitizer's behavior through the `LSAN_OPTIONS` environmen
 
 Leak detection is also affected by certain [ASan flags](AddressSanitizerFlags). If you're not happy with the stack traces you see, check out `fast_unwind_on_malloc`, `malloc_context_size` and `strip_path_prefix`. Those flags go in `ASAN_OPTIONS` as usual. However, if you built with `-fsanitize=leak`, put them in `LSAN_OPTIONS` instead (and use `LSAN_SYMBOLIZER_PATH` to pass the symbolizer path).
 
+Default flags can also be embedded in the source code by implementing `__lsan_default_options` function:
+```c++
+#include <sanitizer/lsan_interface.h>
+
+extern "C" const char *__lsan_default_options() {
+  return "print_suppressions=0:report_objects=1";
+}
+```
+
 ## Suppressions
 
 You can instruct LeakSanitizer to ignore certain leaks by passing in a suppressions file. The file must contain one suppression rule per line, each rule being of the form `leak:<pattern>`. The pattern will be substring-matched against the symbolized stack trace of the leak. If either function name, source file name or binary file name matches, the leak report will be suppressed.
@@ -104,3 +113,39 @@ SUMMARY: AddressSanitizer: 5 byte(s) leaked in 1 allocation(s).
 ```
 
 The special symbols `^` and `$` match the beginning and the end of string.
+
+Alternatively, you can provide default suppressions at compile time by defining the `__lsan_default_suppressions` function in your source code:
+
+```c++
+#include <sanitizer/lsan_interface.h>
+
+extern "C" const char *__lsan_default_suppressions() {
+  return "leak:FooBar\n";
+}
+```
+
+Both default suppressions and suppressions passed in the file via `LSAN_OPTIONS="suppressions=..."` will be parsed and applied.
+
+## Programmatic interface
+
+LeakSanitizer provides fine-grained programmatic control over leak detection via `<sanitizer/lsan_interface.h>`:
+
+* **Disable around specific code blocks**: Allocations made between calls to `__lsan_disable()` and `__lsan_enable()` will not be reported as leaks. In C++, you can use the RAII wrapper `__lsan::ScopedDisabler`:
+
+```c++
+#include <sanitizer/lsan_interface.h>
+
+void foo() {
+  __lsan::ScopedDisabler disabler;
+  // Allocations made here will not be reported as leaks.
+  leaky_third_party_init();
+}
+```
+
+* **Ignore specific objects**: `__lsan_ignore_object(const void *p)` marks the heap object pointed to by `p` (and anything reachable from it) as a non-leak.
+
+* **Register custom root regions**: `__lsan_register_root_region(const void *p, size_t size)` and `__lsan_unregister_root_region(const void *p, size_t size)` register memory areas (such as custom memory pools or mapped regions) to be scanned for live pointers during leak checking.
+
+* **Explicit leak checking**: `__lsan_do_leak_check()` triggers an immediate leak check and exits if leaks are detected (disabling subsequent leak check at process exit). `__lsan_do_recoverable_leak_check()` prints leak reports without exiting the process or canceling the end-of-process check.
+
+* **Disable leak checking entirely**: Define `__lsan_is_turned_off()` to return `1` to disable leak checking for the program.

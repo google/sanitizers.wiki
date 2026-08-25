@@ -20,10 +20,17 @@ Most run-time flags are passed to [AddressSanitizer](AddressSanitizer) via `ASAN
 ```
 ASAN_OPTIONS=verbosity=1:malloc_context_size=20 ./a.out
 ```
-but you could also embed default flags in the source code by implementing __asan_default_options function:
-```
-const char *__asan_default_options() {
+but you could also embed default flags in the source code by implementing `__asan_default_options` function:
+```c++
+extern "C" const char *__asan_default_options() {
   return "verbosity=1:malloc_context_size=20";
+}
+```
+
+Similarly, default suppressions can be provided at compile time by implementing `__asan_default_suppressions` function:
+```c++
+extern "C" const char *__asan_default_suppressions() {
+  return "interceptor_via_lib:NameOfTheLibraryToSuppress\n";
 }
 ```
 

@@ -6,6 +6,13 @@ Runtime flags are passed via TSAN\_OPTIONS environment variable, separate flags 
 $ TSAN_OPTIONS="history_size=7 force_seq_cst_atomics=1" ./myprogram
 ```
 
+You can also embed default flags in the source code by implementing `__tsan_default_options` function:
+```c++
+extern "C" const char *__tsan_default_options() {
+  return "history_size=7 force_seq_cst_atomics=1";
+}
+```
+
 | Flag name | Default value | Description |
 |:----------|:--------------|:------------|
 | report\_bugs | 1             | Turns off bug reporting entirely (useful for benchmarking). |

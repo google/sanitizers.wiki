@@ -3,6 +3,14 @@ If you have a bug report that you are already aware of but can't fix right away,
 $ TSAN_OPTIONS="suppressions=/my/suppressions/file" ./myprogram
 ```
 
+Alternatively, you can provide default suppressions at compile time by defining the `__tsan_default_suppressions` function in your source code:
+```c++
+extern "C" const char *__tsan_default_suppressions() {
+  return "race:foobar\n"
+         "race:NuclearRocket::Launch\n";
+}
+```
+
 Each non-empty line of the suppressions file represents one suppression, each suppression is of the following form:
 ```
 suppression_type:suppression_string
